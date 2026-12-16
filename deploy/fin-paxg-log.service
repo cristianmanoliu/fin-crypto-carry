@@ -1,0 +1,14 @@
+# PAXG carry paper test logger: public data, no orders, no API key. Rules: docs/prereg_paxg_carry_2026-12-16.md
+[Unit]
+Description=fin-paxg-log: one hourly record of PAXG spot, PF_PAXGUSD and funding
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=fin
+ExecStart=/usr/bin/python3 -u /home/fin/fin-paxg-log/paxg_logger.py /home/fin/fin-paxg-log
+TimeoutStartSec=120
+Nice=10
+StandardOutput=append:/home/fin/logs/fin-paxg-log.log
+StandardError=append:/home/fin/logs/fin-paxg-log.log

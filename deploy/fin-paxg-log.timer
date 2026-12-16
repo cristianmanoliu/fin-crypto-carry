@@ -1,0 +1,9 @@
+[Unit]
+Description=fin-paxg-log, each hour at :05 (Kraken pays funding on the hour)
+
+[Timer]
+OnCalendar=*-*-* *:05:00
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

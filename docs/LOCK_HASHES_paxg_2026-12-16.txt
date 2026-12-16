@@ -1,0 +1,21 @@
+Lock record, PAXG carry paper test, 2026-12-16 (sidecar file, so the locked prereg stays unchanged)
+
+docs/prereg_paxg_carry_2026-12-16.md   sha256 04d50e0509871013473b0cbb712d4b7a460964f71212c1330d1cf3c6169f471a   (status line: LOCKED)
+scripts/paxg_logger.py                 sha256 93ae2f8d5cde07e6c7dac11e682bf6a44996e1d67071f171a55d06bf0c59dbb5   (same on the VM)
+deploy/fin-paxg-log.service            sha256 e0ecf74e0c8a275a3ab0ef25dd5a3b5c079d37a7ba968a3fc801c2b17f884ffa   (same on the VM)
+deploy/fin-paxg-log.timer              sha256 6f44e95d070d73c386727cb759ec9579048845ca18ea6abaa7796965a14e362f   (same on the VM)
+
+Test day 1: 2026-12-17 (UTC). Entry row: 2026-12-17T00:05Z. Verdict due: 2027-03-17.
+Benchmark fixed: T-bill 4.275% (^IRX, 2026-12-16). P1 break-even about 8.4% gross carry (9.2% with spot taker fills).
+
+Still to build before 2027-03-17: a verdict script that reads paxg_log.csv and computes P1 to P5 by the formulas in the locked prereg.
+It needs an offline selftest with hand-computed answers and a mutation check, as for the basket scripts.
+It may not change any rule. Until it exists, the logger data is the only thing that matters: keep the logger running.
+Open gates, for real money only: G1 (can an EEA client open PF_PAXGUSD) and G2 (PAXG as collateral).
+
+Verdict script, written after the lock (it changes no rule): scripts/paxg_verdict.py   sha256 ecc00107a501ee9860da704915b236f842044ad7968d02e4de1a16a3a1455faa
+Selftest OK (offline, synthetic logs with hand-computed answers); mutation check: 39 deliberate bugs, all caught.
+Run on the Mac after copying the log down: scp fin@204.168.251.20:fin-paxg-log/paxg_log.csv /tmp/ && python3 scripts/paxg_verdict.py /tmp/paxg_log.csv
+Before 2027-03-17 it shows only the stop-rule view; the five pass rules appear on or after that date.
+Choices the prereg left open, made in the script and documented in its docstring: "mean" book cost = mean over all good hourly rows of the four-leg cost;
+an error row counts as a missing row for uptime; a blank (too thin) cost leg counts as 100 bp; basis PnL is measured at mids and marks, book cost is counted once in one_time.
